@@ -1,0 +1,37 @@
+resources:
+  pipelines:
+    pipeline_retail_poc_medallion_pipeline:
+      name: "${bundle.target}_retail_poc_medallion_pipeline"
+      catalog: ${var.target_catalog}
+      schema: bronze_layer
+
+      configuration:
+        pipeline.bronze_schema_param: bronze_layer
+        pipeline.silver_schema_param: silver_layer
+        pipeline.gold_schema_param: gold_layer
+        pipeline.target_catalog: ${var.target_catalog}
+        spark.sql.autoBroadcastJoinThreshold: "1g"
+
+      # Point directly to your source notebooks/Python files
+      libraries:
+        - file:
+            path: ../../src/retail_poc_medallion_pipeline/transformations/load_bronze.py
+        - file:
+            path: ../../src/retail_poc_medallion_pipeline/transformations/load_silver.py
+        - file:
+            path: ../../src/retail_poc_medallion_pipeline/transformations/load_gold.py
+            
+      continuous: false
+      photon: true
+      channel: CURRENT
+      serverless: true
+
+      # Run as identity
+      run_as:
+        service_principal_name: ${var.sp_id}
+
+      # Event log configuration
+      event_log:
+        name: ${bundle.target}_event_log_retail
+        schema: system_layer
+        catalog: ${var.target_catalog}

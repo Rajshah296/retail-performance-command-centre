@@ -1,0 +1,5384 @@
+{
+  "datasets": [
+    {
+      "name": "reviews_metrics",
+      "displayName": "Reviews Metrics",
+      "config": {
+        "source": "SELECT o.*,\n  gt.grand_total_reviews\nFROM dev_retail_catalog.gold_layer.gold_fact_reviews o\nCROSS JOIN (\n  SELECT\n    COUNT(1) AS grand_total_reviews\n  FROM dev_retail_catalog.gold_layer.gold_fact_reviews\n) gt\n",
+        "measures": [
+          {
+            "expr": "AVG(source.rating)",
+            "format": {
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "number"
+            },
+            "name": "avg_rating"
+          },
+          {
+            "expr": "COUNT(1)",
+            "format": {
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "number"
+            },
+            "name": "review_count"
+          },
+          {
+            "expr": "COUNT(1) / MAX(source.grand_total_reviews)",
+            "name": "review_count_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ],
+        "version": "1.1",
+        "dimensions": [
+          {
+            "expr": "source.rating",
+            "name": "rating"
+          },
+          {
+            "expr": "source.review_sentiment",
+            "name": "review_sentiment"
+          },
+          {
+            "expr": "source.verified_purchase",
+            "name": "verified_purchase"
+          },
+          {
+            "expr": "products.category",
+            "name": "product_category"
+          },
+          {
+            "expr": "products.subcategory",
+            "name": "product_subcategory"
+          },
+          {
+            "expr": "products.brand",
+            "name": "brand"
+          },
+          {
+            "expr": "products.name",
+            "name": "product_name"
+          },
+          {
+            "expr": "DATE_TRUNC('MONTH', review_date.calendar_date)",
+            "name": "review_month"
+          },
+          {
+            "expr": "review_date.calendar_date",
+            "name": "calendar_date"
+          },
+          {
+            "expr": "review_date.financial_quarter",
+            "name": "financial_quarter"
+          },
+          {
+            "expr": "review_date.financial_year",
+            "name": "financial_year"
+          },
+          {
+            "expr": "review_date.calendar_year",
+            "name": "calendar_year"
+          },
+          {
+            "expr": "review_date.calendar_month",
+            "name": "calendar_month"
+          }
+        ],
+        "joins": [
+          {
+            "name": "products",
+            "on": "source.product_key = products.product_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_products"
+          },
+          {
+            "name": "review_date",
+            "on": "source.review_date_key = review_date.date_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "orders_metrics",
+      "displayName": "Orders Metrics",
+      "config": {
+        "source": "SELECT o.*,\n  gt.grand_total_revenue,\n  gt.grand_total_orders,\n  gt.grand_total_discount,\n  gt.grand_total_campaign_discount\nFROM dev_retail_catalog.gold_layer.gold_fact_orders o\nCROSS JOIN (\n  SELECT\n    SUM(order_subtotal) AS grand_total_revenue,\n    COUNT(1) AS grand_total_orders,\n    SUM(order_discount_amount) AS grand_total_discount,\n    SUM(campaign_discount_amount) AS grand_total_campaign_discount\n  FROM dev_retail_catalog.gold_layer.gold_fact_orders\n) gt\n",
+        "measures": [
+          {
+            "expr": "SUM(source.order_subtotal)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "total_revenue"
+          },
+          {
+            "expr": "COUNT(1)",
+            "format": {
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "number"
+            },
+            "name": "order_count"
+          },
+          {
+            "expr": "MEASURE(`total_revenue`) / MEASURE(`order_count`)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "avg_order_value"
+          },
+          {
+            "expr": "SUM(source.order_discount_amount)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "total_discount"
+          },
+          {
+            "expr": "SUM(source.campaign_discount_amount)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "total_campaign_discount"
+          },
+          {
+            "expr": "SUM(source.order_shipping_fee)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "total_shipping"
+          },
+          {
+            "expr": "SUM(source.order_tax_amount)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "total_tax"
+          },
+          {
+            "expr": "AVG(source.effective_discount_rate)",
+            "format": {
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "percentage"
+            },
+            "name": "avg_discount_rate"
+          },
+          {
+            "expr": "SUM(CASE WHEN source.is_negative_margin_sale = true THEN 1 ELSE 0 END)",
+            "format": {
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "number"
+            },
+            "name": "negative_margin_count"
+          },
+          {
+            "expr": "COUNT(DISTINCT customers.customer_id)",
+            "format": {
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "number"
+            },
+            "name": "unique_customers"
+          },
+          {
+            "expr": "SUM(source.order_subtotal) / MAX(source.grand_total_revenue)",
+            "name": "revenue_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "COUNT(1) / MAX(source.grand_total_orders)",
+            "name": "order_count_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "SUM(source.order_discount_amount) / MAX(source.grand_total_discount)",
+            "name": "total_discount_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "SUM(source.campaign_discount_amount) / MAX(source.grand_total_campaign_discount)",
+            "name": "campaign_discount_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ],
+        "version": "1.1",
+        "dimensions": [
+          {
+            "expr": "source.order_status",
+            "name": "order_status"
+          },
+          {
+            "expr": "DATE_TRUNC('MONTH', order_date.calendar_date)",
+            "name": "order_month"
+          },
+          {
+            "expr": "order_date.calendar_date",
+            "name": "calendar_date"
+          },
+          {
+            "expr": "customers.segment",
+            "name": "customer_segment"
+          },
+          {
+            "expr": "customers.state",
+            "name": "customer_state"
+          },
+          {
+            "expr": "customers.city",
+            "name": "customer_city"
+          },
+          {
+            "expr": "customers.loyalty_tier",
+            "name": "loyalty_tier"
+          },
+          {
+            "expr": "customers.acquisition_channel",
+            "name": "acquisition_channel"
+          },
+          {
+            "expr": "customers.gender",
+            "name": "gender"
+          },
+          {
+            "expr": "customers.age_grp",
+            "name": "age_group"
+          },
+          {
+            "expr": "customers.preferred_device",
+            "name": "preferred_device"
+          },
+          {
+            "expr": "customers.preferred_payment_method",
+            "name": "preferred_payment_method"
+          },
+          {
+            "expr": "order_date.financial_quarter",
+            "name": "financial_quarter"
+          },
+          {
+            "expr": "order_date.financial_year",
+            "name": "financial_year"
+          },
+          {
+            "expr": "order_date.is_weekend",
+            "name": "is_weekend"
+          },
+          {
+            "expr": "order_date.is_salary_week",
+            "name": "is_salary_week"
+          },
+          {
+            "expr": "order_date.day_of_week_name",
+            "name": "day_of_week_name"
+          },
+          {
+            "expr": "order_date.festive_season_name",
+            "name": "festive_season_name"
+          },
+          {
+            "expr": "order_date.is_major_festival_period",
+            "name": "is_major_festival_period"
+          },
+          {
+            "expr": "order_date.is_flagship_sale_event",
+            "name": "is_flagship_sale_event"
+          },
+          {
+            "expr": "order_date.calendar_year",
+            "name": "calendar_year"
+          },
+          {
+            "expr": "order_date.calendar_month",
+            "name": "calendar_month"
+          },
+          {
+            "expr": "order_date.indian_season",
+            "name": "indian_season"
+          },
+          {
+            "expr": "order_date.is_month_end_slump",
+            "name": "is_month_end_slump"
+          },
+          {
+            "expr": "CASE\n  WHEN source.effective_discount_rate < 0.05 THEN '0-5%'\n  WHEN source.effective_discount_rate < 0.10 THEN '5-10%'\n  WHEN source.effective_discount_rate < 0.15 THEN '10-15%'\n  WHEN source.effective_discount_rate < 0.20 THEN '15-20%'\n  WHEN source.effective_discount_rate < 0.25 THEN '20-25%'\n  ELSE '25%+'\nEND",
+            "name": "discount_rate_band"
+          },
+          {
+            "expr": "source.coupon_code",
+            "name": "coupon_code"
+          }
+        ],
+        "joins": [
+          {
+            "name": "customers",
+            "on": "source.customer_key = customers.customer_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_customers"
+          },
+          {
+            "name": "order_date",
+            "on": "source.order_date_key = order_date.date_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "returns_metrics",
+      "displayName": "Returns Metrics",
+      "config": {
+        "source": "SELECT o.*,\n  gt.grand_total_returns,\n  gt.grand_total_refunds\nFROM dev_retail_catalog.gold_layer.gold_fact_returns o\nCROSS JOIN (\n  SELECT\n    COUNT(1) AS grand_total_returns,\n    SUM(refund_amount) AS grand_total_refunds\n  FROM dev_retail_catalog.gold_layer.gold_fact_returns\n) gt\n",
+        "measures": [
+          {
+            "expr": "SUM(source.refund_amount)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "total_refunds"
+          },
+          {
+            "expr": "COUNT(1)",
+            "format": {
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "number"
+            },
+            "name": "return_count"
+          },
+          {
+            "expr": "MEASURE(`total_refunds`) / MEASURE(`return_count`)",
+            "format": {
+              "abbreviation": "compact",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "places": 2.0,
+                "type": "exact"
+              },
+              "type": "currency"
+            },
+            "name": "avg_refund_amount"
+          },
+          {
+            "expr": "COUNT(1) / MAX(source.grand_total_returns)",
+            "name": "return_count_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "SUM(source.refund_amount) / MAX(source.grand_total_refunds)",
+            "name": "refund_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ],
+        "version": "1.1",
+        "dimensions": [
+          {
+            "expr": "source.return_reason",
+            "name": "return_reason"
+          },
+          {
+            "expr": "source.return_status",
+            "name": "return_status"
+          },
+          {
+            "expr": "products.category",
+            "name": "product_category"
+          },
+          {
+            "expr": "products.subcategory",
+            "name": "product_subcategory"
+          },
+          {
+            "expr": "products.brand",
+            "name": "brand"
+          },
+          {
+            "expr": "products.name",
+            "name": "product_name"
+          },
+          {
+            "expr": "customers.segment",
+            "name": "customer_segment"
+          },
+          {
+            "expr": "customers.state",
+            "name": "customer_state"
+          },
+          {
+            "expr": "DATE_TRUNC('MONTH', return_date.calendar_date)",
+            "name": "return_month"
+          },
+          {
+            "expr": "return_date.calendar_date",
+            "name": "calendar_date"
+          },
+          {
+            "expr": "return_date.financial_quarter",
+            "name": "financial_quarter"
+          },
+          {
+            "expr": "return_date.financial_year",
+            "name": "financial_year"
+          },
+          {
+            "expr": "return_date.is_weekend",
+            "name": "is_weekend"
+          },
+          {
+            "expr": "return_date.festive_season_name",
+            "name": "festive_season_name"
+          },
+          {
+            "expr": "return_date.calendar_year",
+            "name": "calendar_year"
+          },
+          {
+            "expr": "return_date.calendar_month",
+            "name": "calendar_month"
+          },
+          {
+            "expr": "return_date.day_of_week_name",
+            "name": "day_of_week_name"
+          }
+        ],
+        "joins": [
+          {
+            "name": "products",
+            "on": "source.product_key = products.product_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_products"
+          },
+          {
+            "name": "customers",
+            "on": "source.customer_key = customers.customer_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_customers"
+          },
+          {
+            "name": "return_date",
+            "on": "source.return_date_key = return_date.date_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "products_discount",
+      "displayName": "Product Discount Range",
+      "config": {
+        "source": "dev_retail_catalog.gold_layer.gold_dim_products",
+        "measures": [
+          {
+            "expr": "AVG(source.discount_lw)",
+            "name": "avg_min_discount",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "AVG(source.discount_hg)",
+            "name": "avg_max_discount",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "MAX(source.discount_hg)",
+            "name": "max_discount",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "MIN(source.discount_lw)",
+            "name": "min_discount",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "COUNT(1)",
+            "name": "product_count",
+            "format": {
+              "type": "number",
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ],
+        "filter": "source.is_current = true",
+        "version": "1.1",
+        "dimensions": [
+          {
+            "expr": "source.category",
+            "name": "product_category"
+          },
+          {
+            "expr": "source.subcategory",
+            "name": "product_subcategory"
+          },
+          {
+            "expr": "source.brand",
+            "name": "brand"
+          },
+          {
+            "expr": "source.type",
+            "name": "product_type"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shipments_metrics",
+      "displayName": "Shipments Metrics",
+      "config": {
+        "source": "SELECT o.*,\n  gt.grand_total_shipments\nFROM dev_retail_catalog.gold_layer.gold_fact_shipments o\nCROSS JOIN (\n  SELECT\n    COUNT(1) AS grand_total_shipments\n  FROM dev_retail_catalog.gold_layer.gold_fact_shipments\n) gt\n",
+        "measures": [
+          {
+            "expr": "COUNT(1)",
+            "name": "shipment_count",
+            "format": {
+              "type": "number",
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "expr": "AVG(source.delivery_delay_days)",
+            "name": "avg_delay_days",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            }
+          },
+          {
+            "expr": "SUM(CASE WHEN source.delivery_delay_days > 0 THEN 1 ELSE 0 END)",
+            "name": "delayed_count",
+            "format": {
+              "type": "number",
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "expr": "SUM(CASE WHEN source.delivery_delay_days <= 0 THEN 1 ELSE 0 END)",
+            "name": "on_time_count",
+            "format": {
+              "type": "number",
+              "abbreviation": "compact",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "expr": "MEASURE(`on_time_count`) / MEASURE(`shipment_count`)",
+            "name": "on_time_rate",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "expr": "COUNT(1) / MAX(source.grand_total_shipments)",
+            "name": "shipment_count_pct",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ],
+        "version": "1.1",
+        "dimensions": [
+          {
+            "expr": "source.shipment_method",
+            "name": "shipment_method"
+          },
+          {
+            "expr": "source.shipment_delivery_state",
+            "name": "delivery_state"
+          },
+          {
+            "expr": "source.shipment_warehouse_state",
+            "name": "warehouse_state"
+          },
+          {
+            "expr": "source.is_cross_state_shipment",
+            "name": "is_cross_state_shipment"
+          },
+          {
+            "expr": "DATE_TRUNC('MONTH', dispatch_date.calendar_date)",
+            "name": "dispatch_month"
+          },
+          {
+            "expr": "dispatch_date.calendar_date",
+            "name": "calendar_date"
+          },
+          {
+            "expr": "dispatch_date.financial_quarter",
+            "name": "financial_quarter"
+          },
+          {
+            "expr": "dispatch_date.financial_year",
+            "name": "financial_year"
+          },
+          {
+            "expr": "CASE\n  WHEN source.delivery_delay_days > 0 THEN 'Delayed'\n  WHEN source.delivery_delay_days = 0 THEN 'On Time'\n  ELSE 'Early'\nEND",
+            "name": "delivery_status"
+          },
+          {
+            "expr": "CASE\n  WHEN source.delivery_delay_days <= 0 THEN 'On Time / Early'\n  WHEN source.delivery_delay_days <= 2 THEN '1-2 days late'\n  WHEN source.delivery_delay_days <= 5 THEN '3-5 days late'\n  WHEN source.delivery_delay_days <= 10 THEN '6-10 days late'\n  ELSE '10+ days late'\nEND",
+            "name": "delay_band"
+          }
+        ],
+        "joins": [
+          {
+            "name": "dispatch_date",
+            "on": "source.shipment_dispatch_date_key = dispatch_date.date_key",
+            "rely": {
+              "atMostOneMatch": true
+            },
+            "source": "dev_retail_catalog.gold_layer.gold_dim_date"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "3e39ec0f",
+      "displayName": "Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Revenue",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_revenue)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Orders",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(order_count)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_aov",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(avg_order_value)",
+                      "expression": "MEASURE(`avg_order_value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Order Value",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(avg_order_value)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_refunds",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_refunds)",
+                      "expression": "MEASURE(`total_refunds`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Refunds",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_refunds)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_returns",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Returns",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(return_count)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_rating",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(avg_rating)",
+                      "expression": "MEASURE(`avg_rating`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Rating",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(avg_rating)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_negative_margin",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(negative_margin_count)",
+                      "expression": "MEASURE(`negative_margin_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Negative Margin Orders",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(negative_margin_count)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_unique_customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(unique_customers)",
+                      "expression": "MEASURE(`unique_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Unique Customers",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(unique_customers)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    },
+                    {
+                      "name": "order_month",
+                      "expression": "`order_month`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue Trend by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_month",
+                  "displayName": "order_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(total_discount)",
+                    "displayName": "Total Discount"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "order_status_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "measure(avg_order_value)",
+                      "expression": "MEASURE(`avg_order_value`)"
+                    },
+                    {
+                      "name": "measure(order_count_pct)",
+                      "expression": "MEASURE(`order_count_pct`)"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "order_status",
+                      "expression": "`order_status`"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Order Status Distribution",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(order_count)",
+                  "displayName": "Order Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "order_status",
+                  "displayName": "Order Status",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(order_count)"
+                      }
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(total_revenue)",
+                    "displayName": "Total Revenue"
+                  },
+                  {
+                    "fieldName": "measure(avg_order_value)",
+                    "displayName": "Avg Order Value"
+                  },
+                  {
+                    "fieldName": "measure(order_count_pct)",
+                    "displayName": "Order %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 4,
+            "width": 4,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "sales_revenue",
+      "displayName": "Sales & Revenue Analytics",
+      "layout": [
+        {
+          "widget": {
+            "name": "rev_by_segment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_segment",
+                      "expression": "`customer_segment`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(avg_order_value)",
+                      "expression": "MEASURE(`avg_order_value`)"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Customer Segment",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "customer_segment",
+                  "displayName": "customer_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "customer_segment",
+                  "displayName": "customer_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(avg_order_value)",
+                    "displayName": "Avg Order Value"
+                  },
+                  {
+                    "fieldName": "measure(total_discount)",
+                    "displayName": "Total Discount"
+                  },
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_state",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_state",
+                      "expression": "`customer_state`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(avg_order_value)",
+                      "expression": "MEASURE(`avg_order_value`)"
+                    },
+                    {
+                      "name": "measure(unique_customers)",
+                      "expression": "MEASURE(`unique_customers`)"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by State",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "Total Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "customer_state",
+                  "displayName": "Customer State",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 15
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_revenue)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "customer_state",
+                  "displayName": "customer_state",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(avg_order_value)",
+                    "displayName": "Avg Order Value"
+                  },
+                  {
+                    "fieldName": "measure(unique_customers)",
+                    "displayName": "Unique Customers"
+                  },
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_dow",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "day_of_week_name",
+                      "expression": "`day_of_week_name`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Day of Week",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day_of_week_name",
+                  "displayName": "Day of Week",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_revenue)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "Total Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "day_of_week_name",
+                  "displayName": "day_of_week_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "discount_by_month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "measure(avg_discount_rate)",
+                      "expression": "MEASURE(`avg_discount_rate`)"
+                    },
+                    {
+                      "name": "measure(total_discount_pct)",
+                      "expression": "MEASURE(`total_discount_pct`)"
+                    },
+                    {
+                      "name": "order_month",
+                      "expression": "`order_month`"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Discount Impact by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_month",
+                  "displayName": "order_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_discount)",
+                  "displayName": "total_discount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(total_revenue)",
+                    "displayName": "Total Revenue"
+                  },
+                  {
+                    "fieldName": "measure(avg_discount_rate)",
+                    "displayName": "Avg Discount Rate"
+                  },
+                  {
+                    "fieldName": "measure(total_discount_pct)",
+                    "displayName": "Discount %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_acq_channel",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "acquisition_channel",
+                      "expression": "`acquisition_channel`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Acquisition Channel",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "acquisition_channel",
+                  "displayName": "acquisition_channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "acquisition_channel",
+                  "displayName": "acquisition_channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_rev_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "order_month",
+                      "expression": "`order_month`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Monthly Revenue Trend",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_month",
+                  "displayName": "order_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_fin_qtr",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "financial_quarter",
+                      "expression": "`financial_quarter`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Financial Quarter",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "financial_quarter",
+                  "displayName": "financial_quarter",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "financial_quarter",
+                  "displayName": "financial_quarter",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_weekend_vs_weekday",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "is_weekend",
+                      "expression": "`is_weekend`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Weekend vs Weekday Revenue",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "is_weekend",
+                  "displayName": "is_weekend",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "is_weekend",
+                  "displayName": "is_weekend",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 15,
+            "width": 6,
+            "height": 4
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "discount_shipping",
+      "displayName": "Discount & Shipping Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "discount_by_month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_discount_pct)",
+                      "expression": "MEASURE(`total_discount_pct`)"
+                    },
+                    {
+                      "name": "monthly(order_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `order_month`)"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Discount Amount by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(order_month)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_discount)",
+                  "displayName": "total_discount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(total_discount_pct)",
+                    "displayName": "Discount %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "campaign_discount_by_month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(campaign_discount_pct)",
+                      "expression": "MEASURE(`campaign_discount_pct`)"
+                    },
+                    {
+                      "name": "monthly(order_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `order_month`)"
+                    },
+                    {
+                      "name": "measure(total_campaign_discount)",
+                      "expression": "MEASURE(`total_campaign_discount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Campaign Discount by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(order_month)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_campaign_discount)",
+                  "displayName": "total_campaign_discount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(campaign_discount_pct)",
+                    "displayName": "Campaign Discount %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "disc_rate_by_segment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_segment",
+                      "expression": "`customer_segment`"
+                    },
+                    {
+                      "name": "measure(avg_discount_rate)",
+                      "expression": "MEASURE(`avg_discount_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Discount Rate by Segment",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "customer_segment",
+                  "displayName": "customer_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(avg_discount_rate)",
+                  "displayName": "avg_discount_rate",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "customer_segment",
+                  "displayName": "customer_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "discount_impact_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "discount_rate_band",
+                      "expression": "`discount_rate_band`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(avg_discount_rate)",
+                      "expression": "MEASURE(`avg_discount_rate`)"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Discount Impact Summary",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "discount_rate_band"
+                  },
+                  {
+                    "fieldName": "measure(total_revenue)"
+                  },
+                  {
+                    "fieldName": "measure(order_count)"
+                  },
+                  {
+                    "fieldName": "measure(avg_discount_rate)"
+                  },
+                  {
+                    "fieldName": "measure(total_discount)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "shipments_by_method",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "shipment_method",
+                      "expression": "`shipment_method`"
+                    },
+                    {
+                      "name": "measure(shipment_count_pct)",
+                      "expression": "MEASURE(`shipment_count_pct`)"
+                    },
+                    {
+                      "name": "measure(shipment_count)",
+                      "expression": "MEASURE(`shipment_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Shipments by Method",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "shipment_method",
+                  "displayName": "shipment_method",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(shipment_count)",
+                  "displayName": "shipment_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "shipment_method",
+                  "displayName": "shipment_method",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(shipment_count_pct)",
+                    "displayName": "Shipment %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "delivery_status_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(shipment_count)",
+                      "expression": "MEASURE(`shipment_count`)"
+                    },
+                    {
+                      "name": "delivery_status",
+                      "expression": "`delivery_status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Delivery Status Distribution",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(shipment_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "shipment_count"
+                },
+                "color": {
+                  "fieldName": "delivery_status",
+                  "displayName": "delivery_status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 15,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "cross_state_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(shipment_count)",
+                      "expression": "MEASURE(`shipment_count`)"
+                    },
+                    {
+                      "name": "is_cross_state_shipment",
+                      "expression": "`is_cross_state_shipment`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cross-State vs In-State Shipments",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(shipment_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "shipment_count"
+                },
+                "color": {
+                  "fieldName": "is_cross_state_shipment",
+                  "displayName": "is_cross_state_shipment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 15,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "ontime_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "monthly(dispatch_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `dispatch_month`)"
+                    },
+                    {
+                      "name": "measure(on_time_rate)",
+                      "expression": "MEASURE(`on_time_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "On-Time Delivery Rate Trend",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(dispatch_month)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(on_time_rate)",
+                  "displayName": "on_time_rate",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 20,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "shipment_volume_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "monthly(dispatch_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `dispatch_month`)"
+                    },
+                    {
+                      "name": "measure(shipment_count)",
+                      "expression": "MEASURE(`shipment_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Shipment Volume Trend",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(dispatch_month)",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(shipment_count)",
+                  "displayName": "shipment_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 25,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_discount_combo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    },
+                    {
+                      "name": "order_month",
+                      "expression": "`order_month`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "measure(avg_discount_rate)",
+                      "expression": "MEASURE(`avg_discount_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue &amp; Discount Rate Trend",
+                  "fields": []
+                }
+              },
+              "version": 1,
+              "widgetType": "combo",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_month",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(total_revenue)",
+                        "displayName": "Total Revenue"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  },
+                  "secondary": {
+                    "fields": [
+                      {
+                        "fieldName": "measure(avg_discount_rate)",
+                        "displayName": "Avg Discount Rate"
+                      }
+                    ],
+                    "scale": {
+                      "type": "quantitative"
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(total_discount)",
+                    "displayName": "Total Discount"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 8,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_disc_band",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "discount_rate_band",
+                      "expression": "`discount_rate_band`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(avg_discount_rate)",
+                      "expression": "MEASURE(`avg_discount_rate`)"
+                    },
+                    {
+                      "name": "measure(total_discount)",
+                      "expression": "MEASURE(`total_discount`)"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Discount Rate Band",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "Total Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "discount_rate_band",
+                  "displayName": "Discount Rate Band",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_revenue)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "discount_rate_band",
+                  "displayName": "Discount Rate Band",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(avg_discount_rate)",
+                    "displayName": "Avg Discount Rate"
+                  },
+                  {
+                    "fieldName": "measure(total_discount)",
+                    "displayName": "Total Discount"
+                  },
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "disc_range_by_cat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "products_discount",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "measure(avg_min_discount)",
+                      "expression": "MEASURE(`avg_min_discount`)"
+                    },
+                    {
+                      "name": "measure(product_count)",
+                      "expression": "MEASURE(`product_count`)"
+                    },
+                    {
+                      "name": "measure(avg_max_discount)",
+                      "expression": "MEASURE(`avg_max_discount`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`avg_max_discount`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Product Discount Range by Category",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(avg_max_discount)",
+                  "displayName": "Avg Max Discount",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "product_category",
+                  "displayName": "Product Category",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 15
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(avg_max_discount)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "product_category",
+                  "displayName": "Product Category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(avg_min_discount)",
+                    "displayName": "Avg Min Discount"
+                  },
+                  {
+                    "fieldName": "measure(product_count)",
+                    "displayName": "Product Count"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_by_state",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "delivery_state",
+                      "expression": "`delivery_state`"
+                    },
+                    {
+                      "name": "measure(shipment_count)",
+                      "expression": "MEASURE(`shipment_count`)"
+                    },
+                    {
+                      "name": "measure(delayed_count)",
+                      "expression": "MEASURE(`delayed_count`)"
+                    },
+                    {
+                      "name": "measure(avg_delay_days)",
+                      "expression": "MEASURE(`avg_delay_days`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`avg_delay_days`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Delivery Delay by State",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(avg_delay_days)",
+                  "displayName": "Avg Delay (Days)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "delivery_state",
+                  "displayName": "Delivery State",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 15
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(avg_delay_days)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "delivery_state",
+                  "displayName": "Delivery State",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(shipment_count)",
+                    "displayName": "Total Shipments"
+                  },
+                  {
+                    "fieldName": "measure(delayed_count)",
+                    "displayName": "Delayed Shipments"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "shipments_by_delay_band",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "shipments_metrics",
+                  "fields": [
+                    {
+                      "name": "delay_band",
+                      "expression": "`delay_band`"
+                    },
+                    {
+                      "name": "measure(avg_delay_days)",
+                      "expression": "MEASURE(`avg_delay_days`)"
+                    },
+                    {
+                      "name": "measure(on_time_rate)",
+                      "expression": "MEASURE(`on_time_rate`)"
+                    },
+                    {
+                      "name": "measure(shipment_count_pct)",
+                      "expression": "MEASURE(`shipment_count_pct`)"
+                    },
+                    {
+                      "name": "measure(shipment_count)",
+                      "expression": "MEASURE(`shipment_count`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`shipment_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Shipments by Delay Band",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(shipment_count)",
+                  "displayName": "Shipment Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "delay_band",
+                  "displayName": "Delay Band",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(shipment_count)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "delay_band",
+                  "displayName": "Delay Band",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(avg_delay_days)",
+                    "displayName": "Avg Delay Days"
+                  },
+                  {
+                    "fieldName": "measure(on_time_rate)",
+                    "displayName": "On-Time Rate"
+                  },
+                  {
+                    "fieldName": "measure(shipment_count_pct)",
+                    "displayName": "Shipment %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "customer_insights",
+      "displayName": "Customer Insights",
+      "layout": [
+        {
+          "widget": {
+            "name": "rev_by_loyalty",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "loyalty_tier",
+                      "expression": "`loyalty_tier`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(unique_customers)",
+                      "expression": "MEASURE(`unique_customers`)"
+                    },
+                    {
+                      "name": "measure(avg_order_value)",
+                      "expression": "MEASURE(`avg_order_value`)"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Loyalty Tier",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "loyalty_tier",
+                  "displayName": "loyalty_tier",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "loyalty_tier",
+                  "displayName": "loyalty_tier",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(unique_customers)",
+                    "displayName": "Unique Customers"
+                  },
+                  {
+                    "fieldName": "measure(avg_order_value)",
+                    "displayName": "Avg Order Value"
+                  },
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_gender",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "gender",
+                      "expression": "`gender`"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(avg_order_value)",
+                      "expression": "MEASURE(`avg_order_value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Gender",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(total_revenue)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "total_revenue"
+                },
+                "color": {
+                  "fieldName": "gender",
+                  "displayName": "gender",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  },
+                  {
+                    "fieldName": "measure(avg_order_value)",
+                    "displayName": "Avg Order Value"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_age_grp",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "age_group",
+                      "expression": "`age_group`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Age Group",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "age_group",
+                  "displayName": "age_group",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "age_group",
+                  "displayName": "age_group",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "orders_by_device",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "preferred_device",
+                      "expression": "`preferred_device`"
+                    },
+                    {
+                      "name": "measure(order_count_pct)",
+                      "expression": "MEASURE(`order_count_pct`)"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Orders by Preferred Device",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "preferred_device",
+                  "displayName": "preferred_device",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(order_count)",
+                  "displayName": "order_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "preferred_device",
+                  "displayName": "preferred_device",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count_pct)",
+                    "displayName": "Order %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_payment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "preferred_payment_method",
+                      "expression": "`preferred_payment_method`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Payment Method",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "Total Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "preferred_payment_method",
+                  "displayName": "Payment Method",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_revenue)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "preferred_payment_method",
+                  "displayName": "Payment Method",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "cust_by_segment",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_segment",
+                      "expression": "`customer_segment`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    },
+                    {
+                      "name": "measure(unique_customers)",
+                      "expression": "MEASURE(`unique_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Unique Customers by Segment",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "customer_segment",
+                  "displayName": "customer_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(unique_customers)",
+                  "displayName": "unique_customers",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "customer_segment",
+                  "displayName": "customer_segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(total_revenue)",
+                    "displayName": "Total Revenue"
+                  },
+                  {
+                    "fieldName": "measure(order_count)",
+                    "displayName": "Order Count"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "rev_by_acq_channel",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "acquisition_channel",
+                      "expression": "`acquisition_channel`"
+                    },
+                    {
+                      "name": "measure(revenue_pct)",
+                      "expression": "MEASURE(`revenue_pct`)"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Revenue by Acquisition Channel",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "acquisition_channel",
+                  "displayName": "acquisition_channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "displayName": "total_revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "acquisition_channel",
+                  "displayName": "acquisition_channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(revenue_pct)",
+                    "displayName": "Revenue %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "orders_by_dow",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "day_of_week_name",
+                      "expression": "`day_of_week_name`"
+                    },
+                    {
+                      "name": "measure(order_count_pct)",
+                      "expression": "MEASURE(`order_count_pct`)"
+                    },
+                    {
+                      "name": "measure(order_count)",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`order_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Orders by Day of Week",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day_of_week_name",
+                  "displayName": "Day of Week",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(order_count)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(order_count)",
+                  "displayName": "Order Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "day_of_week_name",
+                  "displayName": "day_of_week_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(order_count_pct)",
+                    "displayName": "Order %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "product_returns",
+      "displayName": "Product & Returns Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "returns_by_category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "measure(total_refunds)",
+                      "expression": "MEASURE(`total_refunds`)"
+                    },
+                    {
+                      "name": "measure(avg_refund_amount)",
+                      "expression": "MEASURE(`avg_refund_amount`)"
+                    },
+                    {
+                      "name": "measure(return_count_pct)",
+                      "expression": "MEASURE(`return_count_pct`)"
+                    },
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Returns by Category",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(return_count)",
+                  "displayName": "Return Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "product_category",
+                  "displayName": "Product Category",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 15
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(return_count)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "product_category",
+                  "displayName": "product_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(total_refunds)",
+                    "displayName": "Total Refunds"
+                  },
+                  {
+                    "fieldName": "measure(avg_refund_amount)",
+                    "displayName": "Avg Refund Amount"
+                  },
+                  {
+                    "fieldName": "measure(return_count_pct)",
+                    "displayName": "Return %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "returns_by_brand",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "brand",
+                      "expression": "`brand`"
+                    },
+                    {
+                      "name": "measure(total_refunds)",
+                      "expression": "MEASURE(`total_refunds`)"
+                    },
+                    {
+                      "name": "measure(return_count_pct)",
+                      "expression": "MEASURE(`return_count_pct`)"
+                    },
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Returns by Brand",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(return_count)",
+                  "displayName": "Return Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "brand",
+                  "displayName": "Brand",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 15
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(return_count)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "brand",
+                  "displayName": "brand",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(total_refunds)",
+                    "displayName": "Total Refunds"
+                  },
+                  {
+                    "fieldName": "measure(return_count_pct)",
+                    "displayName": "Return %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "return_reasons",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "return_reason",
+                      "expression": "`return_reason`"
+                    },
+                    {
+                      "name": "measure(return_count_pct)",
+                      "expression": "MEASURE(`return_count_pct`)"
+                    },
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Return Reasons",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "return_reason",
+                  "displayName": "Return Reason",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(return_count)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(return_count)",
+                  "displayName": "Return Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "return_reason",
+                  "displayName": "return_reason",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(return_count_pct)",
+                    "displayName": "Return %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "return_status",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    },
+                    {
+                      "name": "return_status",
+                      "expression": "`return_status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Return Status Distribution",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(return_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "return_count"
+                },
+                "color": {
+                  "fieldName": "return_status",
+                  "displayName": "return_status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "refund_by_category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "measure(refund_pct)",
+                      "expression": "MEASURE(`refund_pct`)"
+                    },
+                    {
+                      "name": "measure(total_refunds)",
+                      "expression": "MEASURE(`total_refunds`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_refunds`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Refund Amount by Category",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_refunds)",
+                  "displayName": "Total Refunds",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "product_category",
+                  "displayName": "Product Category",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_refunds)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "product_category",
+                  "displayName": "product_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(refund_pct)",
+                    "displayName": "Refund %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "returns_by_state",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_state",
+                      "expression": "`customer_state`"
+                    },
+                    {
+                      "name": "measure(return_count_pct)",
+                      "expression": "MEASURE(`return_count_pct`)"
+                    },
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Returns by Customer State",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(return_count)",
+                  "displayName": "Return Count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "customer_state",
+                  "displayName": "Customer State",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(return_count)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "customer_state",
+                  "displayName": "customer_state",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(return_count_pct)",
+                    "displayName": "Return %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "returns_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "return_month",
+                      "expression": "`return_month`"
+                    },
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Returns Trend by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "return_month",
+                  "displayName": "return_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(return_count)",
+                  "displayName": "return_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "top_returned_products",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "product_name",
+                      "expression": "`product_name`"
+                    },
+                    {
+                      "name": "measure(return_count)",
+                      "expression": "MEASURE(`return_count`)"
+                    },
+                    {
+                      "name": "measure(total_refunds)",
+                      "expression": "MEASURE(`total_refunds`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`return_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top Returned Products",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "product_name",
+                    "displayName": "Product Name"
+                  },
+                  {
+                    "fieldName": "measure(return_count)",
+                    "displayName": "Returns"
+                  },
+                  {
+                    "fieldName": "measure(total_refunds)",
+                    "displayName": "Total Refunds"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 1
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 15,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "date_range",
+            "queries": [
+              {
+                "name": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_calendar_date",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "calendar_date",
+                      "expression": "`calendar_date`"
+                    },
+                    {
+                      "name": "calendar_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Date Range",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "calendar_date",
+                    "queryName": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_calendar_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "financial_quarter",
+            "queries": [
+              {
+                "name": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_financial_quarter",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "financial_quarter",
+                      "expression": "`financial_quarter`"
+                    },
+                    {
+                      "name": "financial_quarter_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Financial Quarter",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "financial_quarter",
+                    "queryName": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_financial_quarter"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "customer_segment",
+            "queries": [
+              {
+                "name": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_customer_segment",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_segment",
+                      "expression": "`customer_segment`"
+                    },
+                    {
+                      "name": "customer_segment_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Customer Segment",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "customer_segment",
+                    "queryName": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_customer_segment"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "customer_state",
+            "queries": [
+              {
+                "name": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_customer_state",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "customer_state",
+                      "expression": "`customer_state`"
+                    },
+                    {
+                      "name": "customer_state_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Customer State",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "customer_state",
+                    "queryName": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_customer_state"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "product_category",
+            "queries": [
+              {
+                "name": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162ca495e2d838c63f28_product_category",
+                "query": {
+                  "datasetName": "returns_metrics",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "product_category_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Product Category",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "product_category",
+                    "queryName": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162ca495e2d838c63f28_product_category"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "order_status",
+            "queries": [
+              {
+                "name": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_order_status",
+                "query": {
+                  "datasetName": "orders_metrics",
+                  "fields": [
+                    {
+                      "name": "order_status",
+                      "expression": "`order_status`"
+                    },
+                    {
+                      "name": "order_status_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Order Status",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "order_status",
+                    "queryName": "dashboards/01f1c2ff801910b7a6a29db04bb08983/datasets/01f1c2ff801b162a9eeb0e49450e3c70_order_status"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "reviews_satisfaction",
+      "displayName": "Reviews & Satisfaction",
+      "layout": [
+        {
+          "widget": {
+            "name": "rating_dist",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "rating",
+                      "expression": "`rating`"
+                    },
+                    {
+                      "name": "measure(avg_rating)",
+                      "expression": "MEASURE(`avg_rating`)"
+                    },
+                    {
+                      "name": "measure(review_count_pct)",
+                      "expression": "MEASURE(`review_count_pct`)"
+                    },
+                    {
+                      "name": "measure(review_count)",
+                      "expression": "MEASURE(`review_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Rating Distribution",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "rating",
+                  "displayName": "rating",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(review_count)",
+                  "displayName": "review_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "rating",
+                  "displayName": "rating",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(avg_rating)",
+                    "displayName": "Avg Rating"
+                  },
+                  {
+                    "fieldName": "measure(review_count_pct)",
+                    "displayName": "Review %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "sentiment_dist",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(review_count)",
+                      "expression": "MEASURE(`review_count`)"
+                    },
+                    {
+                      "name": "review_sentiment",
+                      "expression": "`review_sentiment`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Review Sentiment Distribution",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(review_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "review_count"
+                },
+                "color": {
+                  "fieldName": "review_sentiment",
+                  "displayName": "review_sentiment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_rating_by_cat",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "measure(review_count)",
+                      "expression": "MEASURE(`review_count`)"
+                    },
+                    {
+                      "name": "measure(avg_rating)",
+                      "expression": "MEASURE(`avg_rating`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`avg_rating`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Rating by Category",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(avg_rating)",
+                  "displayName": "Avg Rating",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "product_category",
+                  "displayName": "Product Category",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(avg_rating)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "product_category",
+                  "displayName": "product_category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "measure(review_count)",
+                    "displayName": "Review Count"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "verified_ratio",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(review_count)",
+                      "expression": "MEASURE(`review_count`)"
+                    },
+                    {
+                      "name": "verified_purchase",
+                      "expression": "`verified_purchase`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Verified Purchase Ratio",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(review_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "review_count"
+                },
+                "color": {
+                  "fieldName": "verified_purchase",
+                  "displayName": "verified_purchase",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "review_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "review_month",
+                      "expression": "`review_month`"
+                    },
+                    {
+                      "name": "measure(review_count)",
+                      "expression": "MEASURE(`review_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Review Trend by Month",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "review_month",
+                  "displayName": "review_month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(review_count)",
+                  "displayName": "review_count",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_rating_by_brand",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "brand",
+                      "expression": "`brand`"
+                    },
+                    {
+                      "name": "measure(avg_rating)",
+                      "expression": "MEASURE(`avg_rating`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`avg_rating`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg Rating by Brand",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(avg_rating)",
+                  "displayName": "Avg Rating",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "brand",
+                  "displayName": "Brand",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(avg_rating)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "brand",
+                  "displayName": "brand",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "reviews_by_cat_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "reviews_metrics",
+                  "fields": [
+                    {
+                      "name": "product_category",
+                      "expression": "`product_category`"
+                    },
+                    {
+                      "name": "measure(review_count)",
+                      "expression": "MEASURE(`review_count`)"
+                    },
+                    {
+                      "name": "measure(avg_rating)",
+                      "expression": "MEASURE(`avg_rating`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Reviews by Category",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "product_category"
+                  },
+                  {
+                    "fieldName": "measure(review_count)"
+                  },
+                  {
+                    "fieldName": "measure(avg_rating)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 4
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "visualizationColors": [
+        "#4E79A7",
+        "#F28E2B",
+        "#59A14F",
+        "#E15759",
+        "#76B7B2",
+        "#EDC948",
+        "#B07AA1",
+        "#FF9DA7",
+        "#9C755F",
+        "#BAB0AC"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Inter",
+      "widgetPadding": 12,
+      "widgetMargin": 8,
+      "widgetCornerRadius": 8,
+      "widgetShadow": 10
+    },
+    "applyModeEnabled": false
+  }
+}

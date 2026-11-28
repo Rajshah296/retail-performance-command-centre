@@ -1,0 +1,9 @@
+- Which marketing channels earn more?
+- Which product category yields how much revenue?
+- Which city/state earns how much?
+- Which payment method is more used?
+- What kind of payments fail most?
+- Which kind of products return the most?
+- Which products have higher revenue?
+- Which products have higher margim/profit?
+- Which kind of shipments are delayed the most?

@@ -1,0 +1,93 @@
+resources:
+  jobs:
+    retail_job:
+      name: ${bundle.target}_retail_job
+      tasks:
+        - task_key: run_pipeline
+          disabled: false
+          email_notifications:
+            on_duration_warning_threshold_exceeded:
+              - raj.s@brilworks.com
+            on_failure:
+              - raj.s@brilworks.com
+          health:
+            rules:
+              - metric: RUN_DURATION_SECONDS
+                op: GREATER_THAN
+                value: ${var.pipeline_run_time_warning}
+          notification_settings:
+            alert_on_last_attempt: false
+            no_alert_for_canceled_runs: false
+            no_alert_for_skipped_runs: false
+          pipeline_task:
+            full_refresh: false
+            pipeline_id: ${resources.pipelines.pipeline_retail_poc_medallion_pipeline.id}
+          max_retries: ${var.pipeline_num_retries}
+          min_retry_interval_millis: ${var.pipeline_retry_interval_millis}
+          run_if: ALL_SUCCESS
+          timeout_seconds: ${var.pipeline_timeout_seconds}
+          webhook_notifications: {}
+        - task_key: db_refresh
+          depends_on:
+            - task_key: run_pipeline
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.retail_performance_command_centre.id}
+            subscription:
+              custom_subject: Dashbaord refreshed successfully
+              subscribers:
+                - user_name: raj.s@brilworks.com
+                - user_name: dhaval.m@brilworks.com
+                - user_name: vikas@brilworks.com
+            warehouse_id: ${var.warehouse_id}
+          max_retries: ${var.db_refresh_retries}
+          min_retry_interval_millis: ${var.db_refresh_retry_interval_millis}
+          disabled: false
+          email_notifications:
+            on_duration_warning_threshold_exceeded:
+              - raj.s@brilworks.com
+              - raj367670@gmail.com
+            on_failure:
+              - raj.s@brilworks.com
+              - raj367670@gmail.com
+          health:
+            rules:
+              - metric: RUN_DURATION_SECONDS
+                op: GREATER_THAN
+                value: ${var.db_refresh_run_time_warning}
+          notification_settings:
+            alert_on_last_attempt: false
+            no_alert_for_canceled_runs: false
+            no_alert_for_skipped_runs: false
+          run_if: ALL_SUCCESS
+          timeout_seconds: ${var.db_refresh_timeout_seconds}
+          webhook_notifications: {}
+      email_notifications:
+        on_duration_warning_threshold_exceeded:
+          - raj.s@brilworks.com
+          - raj367670@gmail.com
+        on_failure:
+          - raj.s@brilworks.com
+          - raj367670@gmail.com
+        on_success:
+          - raj.s@brilworks.com
+          - raj367670@gmail.com
+      health:
+        rules:
+          - metric: RUN_DURATION_SECONDS
+            op: GREATER_THAN
+            value: ${var.job_run_time_warning}
+      max_concurrent_runs: 1
+      notification_settings:
+        no_alert_for_canceled_runs: false
+        no_alert_for_skipped_runs: false
+      performance_target: ${var.job_serverless_startup_mode}
+      queue:
+        enabled: true
+      run_as:
+        service_principal_name: ${var.sp_id}
+      schedule:
+        pause_status: ${var.schedule_pause_status}
+        quartz_cron_expression: 0 0 13 ? * Sun
+        timezone_id: Asia/Calcutta
+      timeout_seconds: ${var.job_timeout_seconds}
+      webhook_notifications: {}

@@ -1,0 +1,149 @@
+# This is a Declarative Automation Bundle definition for retail_poc_dab.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: retail_poc_dab
+  uuid: f1a190b9-08df-4aa3-ab37-da213baeb881
+
+# Add top-level permissions to explicitly grant your deployment identity access
+permissions:
+  - user_name: "raj.s@brilworks.com"
+    level: CAN_MANAGE
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml 
+  - resources/*.yaml
+  - resources/*/*.yaml
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  target_catalog:
+    description: The catalog to use
+    default: dev_retail_catalog
+
+  job_serverless_startup_mode:
+    description: Job's serverless compute startup mode. Only affects Serverless tasks within the job.
+    default: STANDARD
+
+  warehouse_id:
+    description: "SQL Warehouse ID for Lakeview Dashboard"
+    default: e2e2b801a3589c1c
+
+  sp_id:
+    description: "Service principal ID used for deployment"
+    default: 62e36c52-65a4-4d45-a189-4f4d20c7f7dc
+
+  pipeline_num_retries:
+    description: "Used for specifying the number of retries in a Job or pipeline task"
+    default: 3
+
+  pipeline_retry_interval_millis:
+    description: "Used for specifying the minimum retry interval"
+    default: 900000
+
+  pipeline_timeout_seconds:
+    description: "Used for specifying the timeout seconds for the pipeline task"
+    default: 900
+
+  pipeline_run_time_warning:
+    description: "Used for specifying the run time warning duration threshold for the pipeline task"
+    default: 1800
+
+  db_refresh_retries:
+    description: "Used for specifying the number of retries for a dashboard refresh task"
+    default: 1
+
+  db_refresh_retry_interval_millis:
+    description: "Used for specifying the retry interval for a dashboard refresh task (in milliseconds)"
+    default: 300000
+
+  db_refresh_timeout_seconds:
+    description: "Used for specifying the timeout seconds for the dashboard refresh task"
+    default: 600
+
+  db_refresh_run_time_warning:
+    description: "Used for specifying the run time warning duration threshold for the dashboard refresh task"
+    default: 900
+
+  job_timeout_seconds:
+    description: "Used for specifying the timeout seconds for the Job"
+    default: 1800
+
+  job_run_time_warning:
+    description: "Used for specifying the run time warning duration threshold for the whole job"
+    default: 3600
+
+  schedule_pause_status:
+    description: "Used for specifying the pause status"
+    default: PAUSED
+
+
+targets:
+  dev:
+    mode: development
+    default: true
+    presets:
+      source_linked_deployment: false
+      name_prefix: dev_${workspace.current_user.short_name}
+    workspace:
+      host: https://dbc-d4d456d3-ed3c.cloud.databricks.com
+    variables:
+      target_catalog: dev_retail_catalog
+      job_serverless_startup_mode: PERFORMANCE_OPTIMIZED
+      warehouse_id: e2e2b801a3589c1c
+      sp_id: 62e36c52-65a4-4d45-a189-4f4d20c7f7dc
+      pipeline_num_retries: 0
+      pipeline_retry_interval_millis: 0
+      pipeline_timeout_seconds: 600
+      pipeline_run_time_warning: 450
+      db_refresh_retries: 0
+      db_refresh_retry_interval_millis: 0
+      db_refresh_timeout_seconds: 600
+      db_refresh_run_time_warning: 420
+      job_timeout_seconds: 1300
+      job_run_time_warning: 1200
+      schedule_pause_status: PAUSED
+
+    run_as:
+      service_principal_name: ${var.sp_id}
+
+    permissions:
+      - service_principal_name: ${var.sp_id}
+        level: CAN_MANAGE
+      - user_name: raj.s@brilworks.com
+        level: CAN_RUN
+
+  prod:
+    mode: production
+    presets:
+      source_linked_deployment: false
+      name_prefix: prod_${workspace.current_user.short_name}
+    workspace:
+      host: https://dbc-d4d456d3-ed3c.cloud.databricks.com
+
+      root_path: /Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      target_catalog: prod_retail_catalog
+      job_serverless_startup_mode: STANDARD
+      warehouse_id: e2e2b801a3589c1c
+      sp_id: 17e5a90d-124d-4bfe-89aa-9f09cb8d9e43
+      pipeline_num_retries: 2
+      pipeline_retry_interval_millis: 600000
+      pipeline_timeout_seconds: 2700
+      pipeline_run_time_warning: 2400
+      db_refresh_retries: 1
+      db_refresh_retry_interval_millis: 300000
+      db_refresh_timeout_seconds: 1200
+      db_refresh_run_time_warning: 900
+      job_timeout_seconds: 12600
+      job_run_time_warning: 4200
+      schedule_pause_status: UNPAUSED
+
+    run_as:
+      service_principal_name: ${var.sp_id}
+      
+    permissions:
+      - service_principal_name: ${var.sp_id}
+        level: CAN_MANAGE
+      - user_name: raj.s@brilworks.com
+        level: CAN_RUN
