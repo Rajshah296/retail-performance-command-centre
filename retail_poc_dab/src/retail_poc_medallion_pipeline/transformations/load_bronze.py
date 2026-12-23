@@ -18,7 +18,7 @@ def load_bronze(src, table_name, table_schema):
             "delta.enableRowTracking": "true",
             "delta.enableDeletionVectors": "true",
             "delta.enableChangeDataFeed": "true",
-            "pipelines.reset.allowed": "false"
+
         },
         cluster_by = ["_ingestion_date"]
 
